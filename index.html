@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domain Enricher — Wappalyzer Alternative + MX/SPF/DMARC</title>
+  <meta name="description" content="Bulk domain enrichment: business emails, Wappalyzer/BuiltWith-style tech stack, MX/SPF/DMARC and Google Workspace detection. HTTP+DNS only, pay per success.">
+  <link rel="canonical" href="https://malikqattoum.github.io/b2b-domain-enricher/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Domain Enricher — Email Finder + Tech Stack + MX/SPF/DMARC">
+  <meta property="og:description" content="Turn a list of domains into CRM-ready leads over plain HTTP + DNS. No browser, no proxies.">
+  <meta property="og:url" content="https://malikqattoum.github.io/b2b-domain-enricher/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b1020">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Domain Enricher",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web, API, MCP",
+    "description": "HTTP+DNS-only B2B domain enrichment: business emails, 80+ technologies, MX/SPF/DMARC and email provider detection.",
+    "url": "https://malikqattoum.github.io/b2b-domain-enricher/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0.0025",
+      "priceCurrency": "USD",
+      "description": "Per enriched domain, only charged on success"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #141b2e;
+      --panel-2: #1b2440;
+      --text: #eef2ff;
+      --muted: #a9b4d0;
+      --accent: #7dd3fc;
+      --accent-2: #a7f3d0;
+      --border: #2b3656;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 1rem; top: 1rem; background: var(--accent); color: #000; padding: .5rem 1rem; z-index: 10; }
+    .wrap { width: min(1080px, calc(100% - 2rem)); margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border); padding: 1rem 0; }
+    nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -.02em; }
+    nav a:not(.brand) { color: var(--muted); text-decoration: none; font-size: .94rem; }
+    nav a:not(.brand):hover, nav a:not(.brand):focus-visible { color: var(--accent); }
+    .hero { padding: 4rem 0 2rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; margin: 0 0 1rem; letter-spacing: -.035em; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 0 0 1rem; letter-spacing: -.02em; }
+    h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
+    p { color: var(--muted); }
+    .lede { font-size: 1.15rem; max-width: 46rem; }
+    .kw { color: var(--accent-2); }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.75rem 0 .5rem; }
+    .btn {
+      display: inline-block; padding: .8rem 1.2rem; border-radius: 10px;
+      border: 1px solid var(--border); text-decoration: none; font-weight: 600;
+      background: var(--panel-2); color: var(--text);
+    }
+    .btn.primary { background: var(--accent); color: #06101f; border-color: var(--accent); }
+    .btn:hover, .btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+    .price { font-size: .9rem; color: var(--muted); }
+    section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.3rem; }
+    .card p { margin: .35rem 0 0; font-size: .95rem; }
+    .proof { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 640px; }
+    th, td { text-align: left; padding: .7rem .6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--accent); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+    td.mono, code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .75rem; border: 1px solid var(--border); }
+    .ok { color: var(--accent-2); }
+    .state { color: var(--muted); padding: 1rem; }
+    pre { background: #080d1a; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; overflow-x: auto; font-size: .85rem; }
+    details { border-bottom: 1px solid var(--border); padding: .9rem 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    details p { margin: .6rem 0 0; }
+    footer { border-top: 1px solid var(--border); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="https://malikqattoum.github.io/b2b-domain-enricher/">Domain Enricher</a>
+        <div>
+          <a href="#proof">Live output</a> &nbsp;
+          <a href="#use">Integrations</a> &nbsp;
+          <a href="#faq">FAQ</a> &nbsp;
+          <a href="https://github.com/malikqattoum/b2b-domain-enricher">GitHub</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap hero">
+      <h1>Turn a list of domains into CRM-ready leads</h1>
+      <p class="lede">
+        Business emails, <span class="kw">Wappalyzer / BuiltWith-style</span> tech stack,
+        <span class="kw">MX / SPF / DMARC</span> deliverability and Google Workspace / Microsoft 365
+        provider — one clean JSON row per domain. Plain HTTP + DNS, no browser and no proxies.
+      </p>
+      <p>An Apollo / Clearbit alternative for domain-to-email enrichment, built for n8n, AI agents and Apify MCP.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://apify.com/hardworking_millennium_nxw/b2b-domain-lead-tech-enricher/examples/wappalyzer-alternative-mx-spf-dmarc-bulk-domain-check">Try for free — one click</a>
+        <a class="btn" href="https://apify.com/hardworking_millennium_nxw/b2b-domain-lead-tech-enricher">View on Apify Store</a>
+        <a class="btn" href="https://github.com/malikqattoum/b2b-domain-enricher">Get the starter kit</a>
+      </div>
+      <p class="price">Pay-per-event: $2.50 / 1,000 enriched domains ($0.0025 each). Failed domains are free.</p>
+    </div>
+
+    <section id="proof">
+      <div class="wrap">
+        <h2>Live output — see it before you pay</h2>
+        <p>Real rows fetched directly from a public dataset. No token, no account.</p>
+        <div class="proof" aria-live="polite">
+          <table>
+            <thead>
+              <tr><th>Domain</th><th>Status</th><th>Best emails</th><th>Tech stack</th><th>Provider</th></tr>
+            </thead>
+            <tbody id="rows"><tr><td class="state" colspan="5">Loading example output…</td></tr></tbody>
+          </table>
+        </div>
+        <p><a href="https://api.apify.com/v2/datasets/Rpkczy4dIYF40HIeJ/items">Open the full JSON</a></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Three tools in one pass</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Email finder</h3>
+            <p>Extracts mailto, text and de-obfuscated addresses from business pages, filters placeholders and keeps domain-matched, non-disposable addresses with a 10–100 confidence score.</p>
+          </article>
+          <article class="card">
+            <h3>Tech stack detector</h3>
+            <p>80+ rules over headers, script URLs, pixels and DNS TXT signals. GA4, GTM, Meta Pixel and HubSpot IDs included — no headless browser.</p>
+          </article>
+          <article class="card">
+            <h3>Deliverability check</h3>
+            <p>Live MX, SPF and DMARC records plus provider detection: Google Workspace, Microsoft 365, Zoho, Proton and Cloudflare.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="use">
+      <div class="wrap">
+        <h2>Use it from anywhere</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>n8n</h3>
+            <p>Import the ready workflow: Google Sheet → enrich → Google Sheet. Import with <strong>Import from File</strong> (Import from URL was removed in n8n 3.0).</p>
+            <p><a href="https://raw.githubusercontent.com/malikqattoum/b2b-domain-enricher/master/n8n/b2b-domain-enricher.workflow.json">Download workflow JSON</a></p>
+          </article>
+          <article class="card">
+            <h3>MCP</h3>
+            <p>Connect Claude, Cursor or ChatGPT. Use <code>?tools=actors,docs</code> for agent discovery, or load the Actor as a dedicated tool.</p>
+            <p><a href="https://raw.githubusercontent.com/malikqattoum/b2b-domain-enricher/master/mcp-config.json">Copy MCP config</a></p>
+          </article>
+          <article class="card">
+            <h3>Realtime HTTP</h3>
+            <p>One domain per request through the Standby endpoint, authenticated with your own API token.</p>
+            <pre><code>curl "https://hardworking-millenn-1--b2b-domain-lead-tech-enricher.apify.actor/enrich?domain=stripe.com&amp;token=&lt;TOKEN&gt;"</code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>FAQ</h2>
+        <details>
+          <summary>Is this a Wappalyzer or BuiltWith alternative?</summary>
+          <p>For bulk HTTP+DNS use, yes. It detects 80+ technologies from headers, scripts, pixels and DNS signals without a browser or proxies.</p>
+        </details>
+        <details>
+          <summary>Is it an Apollo or Clearbit alternative?</summary>
+          <p>For domain → public business email, yes. It returns domain-matched business emails with confidence scores, plus DNS deliverability in the same row.</p>
+        </details>
+        <details>
+          <summary>How does email deliverability verification work?</summary>
+          <p>Each row includes <code>dns.hasMx</code>, <code>mxRecords</code>, <code>emailProvider</code>, <code>hasSpf</code>, <code>hasDmarc</code> and <code>dmarcPolicy</code>, plus a per-email deliverability status.</p>
+        </details>
+        <details>
+          <summary>What do failures cost?</summary>
+          <p>Nothing. Failed or invalid domains come back with <code>status=failed</code> and <code>charged=false</code>, and the run continues.</p>
+        </details>
+        <details>
+          <summary>Is this GDPR-safe?</summary>
+          <p>It reads public business contact pages and DNS only. No login bypass, no personal inboxes. Use for legitimate B2B outreach with an opt-out.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>
+        Built on Apify ·
+        <a href="https://apify.com/hardworking_millennium_nxw/b2b-domain-lead-tech-enricher">Store page</a> ·
+        <a href="https://github.com/malikqattoum/b2b-domain-enricher">Source examples &amp; starter kit</a>
+      </p>
+      <p>If it saved you time, a rating on the Store page helps other people find it.</p>
+    </div>
+  </footer>
+
+  <script>
+    (async function () {
+      const body = document.getElementById('rows');
+      const url = 'https://api.apify.com/v2/datasets/Rpkczy4dIYF40HIeJ/items?limit=6';
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const items = await res.json();
+        body.replaceChildren();
+        for (const item of items) {
+          const tr = document.createElement('tr');
+          const cells = [
+            item.domain || '',
+            item.status || '',
+            (item.bestEmails || []).join(', '),
+            (item.techStackFlat || []).slice(0, 6).join(', '),
+            (item.dns && item.dns.emailProvider) || ''
+          ];
+          cells.forEach(function (value, i) {
+            const td = document.createElement('td');
+            td.textContent = value;
+            if (i === 0) td.className = 'mono';
+            if (i === 1) {
+              const pill = document.createElement('span');
+              pill.className = 'pill' + (value === 'success' ? ' ok' : '');
+              pill.textContent = value;
+              td.replaceChildren(pill);
+            }
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        }
+      } catch (err) {
+        body.replaceChildren();
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'state';
+        td.textContent = 'Live preview unavailable: ' + err.message + '. Open the full JSON link below.';
+        tr.appendChild(td);
+        body.appendChild(tr);
+      }
+    })();
+  </script>
+</body>
+</html>

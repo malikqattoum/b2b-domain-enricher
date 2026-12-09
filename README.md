@@ -9,6 +9,7 @@ Google Workspace / Microsoft 365 provider, socials and tracking pixels — over
 plain HTTP + DNS, with no browser and no proxies. Also an **Apollo / Clearbit
 alternative** for domain-to-email enrichment.
 
+- [Landing page with live output](https://malikqattoum.github.io/b2b-domain-enricher/)
 - [Actor on Apify Store](https://apify.com/hardworking_millennium_nxw/b2b-domain-lead-tech-enricher)
 - [Try the public task (one click)](https://apify.com/hardworking_millennium_nxw/b2b-domain-lead-tech-enricher/examples/wappalyzer-alternative-mx-spf-dmarc-bulk-domain-check)
 - [See real output before paying](https://api.apify.com/v2/datasets/Rpkczy4dIYF40HIeJ/items)
