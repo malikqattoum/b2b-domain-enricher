@@ -2,6 +2,58 @@
   "name": "B2B domain enrichment — Google Sheets to Standby API (Wappalyzer alternative + MX/SPF/DMARC)",
   "nodes": [
     {
+      "parameters": {
+        "content": "## B2B domain enrichment (Apify Standby + Google Sheets)\n**What:** reads domains from a `Domains` sheet, enriches each via the Domain Enricher Standby API (business emails, tech stack, MX/SPF/DMARC), appends one row per domain to a `Results` sheet.\n**Needs:** 1) Google Sheets OAuth credential 2) Apify API token stored as Header Auth (header `Authorization: Bearer <TOKEN>`) 3) a sheet with a `Domains` tab containing a `domain` column.\n**Cost:** $0.0025 per enriched domain, only on success — failed domains are free.",
+        "height": 220,
+        "width": 900,
+        "color": 4
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000000",
+      "name": "Overview: what this does + setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, 80]
+    },
+    {
+      "parameters": {
+        "content": "### 1) Input\nReplace `PUT_YOUR_GOOGLE_SHEET_ID_HERE` with your sheet ID (from its URL). The `Domains` tab needs a `domain` column, e.g. stripe.com.",
+        "height": 140,
+        "width": 240,
+        "color": 3
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "name": "Note: input setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [420, 560]
+    },
+    {
+      "parameters": {
+        "content": "### 2) Enrich\nOne GET per domain (`maxPages=4`). Create a Header Auth credential with your Apify token and attach it here. Standby bills your own Apify account.",
+        "height": 140,
+        "width": 240,
+        "color": 3
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "name": "Note: enrich setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 560]
+    },
+    {
+      "parameters": {
+        "content": "### 3) Output\nAppends to the `Results` tab (created if missing). Failed domains still get a row with `status=failed` and are never charged.",
+        "height": 140,
+        "width": 240,
+        "color": 3
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000003",
+      "name": "Note: output behavior",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [860, 560]
+    },
+    {
       "parameters": {},
       "id": "a1b2c3d4-0001-4000-8000-000000000001",
       "name": "When clicking Test workflow",
