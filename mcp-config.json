@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "apify": {
+      "url": "https://mcp.apify.com?tools=actors,docs",
+      "headers": {
+        "Authorization": "Bearer REPLACE_WITH_APIFY_TOKEN"
+      }
+    },
+    "apify-domain-enricher": {
+      "url": "https://mcp.apify.com?tools=hardworking_millennium_nxw/b2b-domain-lead-tech-enricher",
+      "headers": {
+        "Authorization": "Bearer REPLACE_WITH_APIFY_TOKEN"
+      }
+    }
+  }
+}

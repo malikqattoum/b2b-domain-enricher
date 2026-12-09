@@ -1,0 +1,170 @@
+{
+  "name": "B2B domain enrichment — Google Sheets to Standby API (Wappalyzer alternative + MX/SPF/DMARC)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "PUT_YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Domains",
+          "mode": "name"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "rangeDefinition": "detectAutomatically"
+          }
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Read domains from Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [440, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PUT_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://hardworking-millenn-1--b2b-domain-lead-tech-enricher.apify.actor/enrich",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $json.domain }}"
+            },
+            {
+              "name": "maxPages",
+              "value": "4"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Enrich domain (Apify Standby)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PUT_APIFY_TOKEN_CREDENTIAL_ID",
+          "name": "Apify token (Header Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PUT_YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Results",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Domain": "={{ $json.domain }}",
+            "Status": "={{ $json.status }}",
+            "Best emails": "={{ $json.bestEmails ? $json.bestEmails.join(', ') : '' }}",
+            "Tech stack": "={{ $json.techStackFlat ? $json.techStackFlat.join(', ') : '' }}",
+            "Email provider": "={{ $json.dns && $json.dns.emailProvider ? $json.dns.emailProvider : '' }}",
+            "MX": "={{ $json.dns ? $json.dns.hasMx : '' }}",
+            "SPF": "={{ $json.dns ? $json.dns.hasSpf : '' }}",
+            "DMARC": "={{ $json.dns ? $json.dns.hasDmarc : '' }}",
+            "Final URL": "={{ $json.finalUrl }}",
+            "Charged": "={{ $json.charged }}",
+            "Enriched at": "={{ $json.enrichedAt }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Write results to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [880, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PUT_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Read domains from Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read domains from Sheet": {
+      "main": [
+        [
+          {
+            "node": "Enrich domain (Apify Standby)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich domain (Apify Standby)": {
+      "main": [
+        [
+          {
+            "node": "Write results to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
